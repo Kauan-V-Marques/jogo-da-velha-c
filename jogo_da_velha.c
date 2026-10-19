@@ -96,7 +96,7 @@ int main(){
 
             
             if(jogo[0][2] == '0' && jogo[1][1] == '0' && jogo[2][0] == '0'){
-                printf("\nParabens! O jogador 1 venceu na diag. secindaria!\n");
+                printf("\nParabens! O jogador 1 venceu na diag. secundaria!\n");
                 ganhou = 1;
             }
 
@@ -124,9 +124,9 @@ int main(){
         }
 
         if(ganhou == 0)
-            printf("\nO jogo finalizou sem gamhador!\n");
+            printf("\nO jogo finalizou sem ganhador!\n");
 
-        printf("\nDigite 1 para jogar novamente: \n ou Digite 2 para para o jogo: \n ");
+        printf("\nDigite 1 para jogar novamente: \n ou Digite 2 para parar o jogo: \n ");
         scanf("%d", &opcao);
     }while(opcao == 1);
 
