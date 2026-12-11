@@ -1,5 +1,24 @@
 #include <stdio.h>
+#include <stdlib.h>
 
+/* Descarta o resto da linha digitada (ex.: letras no lugar de numeros). */
+void limpar_entrada(void){
+    int ch;
+    while((ch = getchar()) != '\n' && ch != EOF);
+}
+
+/* Le dois inteiros; repete enquanto a entrada for invalida e encerra no EOF. */
+void ler_jogada(int *linha, int *coluna){
+    int lidos;
+    while((lidos = scanf("%d%d", linha, coluna)) != 2){
+        if(lidos == EOF){
+            printf("\nEntrada encerrada. Fim de jogo.\n");
+            exit(0);
+        }
+        limpar_entrada();
+        printf("Entrada invalida. Digite dois numeros (ex.: 1 2): ");
+    }
+}
 
 int main(){
                                     /*vamos criar um jogo da velha juntos*/
@@ -39,7 +58,7 @@ int main(){
             do{
                 printf("\nJOGADOR 1 = 0\nJOGADOR 2 = X\n");
                 printf("\nJOGADOR %d: Digite a linha e a coluna que deseja jogar: ", jogador);
-                scanf("%d%d", &linha, &coluna);
+                ler_jogada(&linha, &coluna);
             }while(linha < 0 || linha > 2 || coluna < 0 || coluna > 2 || jogo[linha][coluna] != ' ');
 
            
@@ -127,7 +146,8 @@ int main(){
             printf("\nO jogo finalizou sem ganhador!\n");
 
         printf("\nDigite 1 para jogar novamente: \n ou Digite 2 para parar o jogo: \n ");
-        scanf("%d", &opcao);
+        if(scanf("%d", &opcao) != 1)
+            opcao = 2;
     }while(opcao == 1);
 
     return 0;
