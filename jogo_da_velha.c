@@ -20,6 +20,50 @@ void ler_jogada(int *linha, int *coluna){
     }
 }
 
+/* Desenha o tabuleiro com os indices de linha e coluna. */
+void desenhar_tabuleiro(char jogo[3][3]){
+    int l, c;
+    printf("\n\n\t 0   1   2\n\n");
+    for(l = 0; l < 3; l++){
+        for(c = 0; c < 3; c++){
+            if(c == 0)
+                printf("\t");
+            printf(" %c ", jogo[l][c]);
+            if(c < 2)
+                printf("|");
+            if(c == 2)
+                printf("  %d", l);
+        }
+        if(l < 2)
+            printf("\n\t-----------");
+        printf("\n");
+    }
+}
+
+/* Retorna 1 se o simbolo completou alguma linha, coluna ou diagonal e anuncia o vencedor. */
+int anunciar_vencedor(char jogo[3][3], char s, int jogador){
+    int i;
+    for(i = 0; i < 3; i++){
+        if(jogo[i][0] == s && jogo[i][1] == s && jogo[i][2] == s){
+            printf("\nParabens! O jogador %d venceu por linha!\n", jogador);
+            return 1;
+        }
+        if(jogo[0][i] == s && jogo[1][i] == s && jogo[2][i] == s){
+            printf("\nParabens! O jogador %d venceu por coluna!\n", jogador);
+            return 1;
+        }
+    }
+    if(jogo[0][0] == s && jogo[1][1] == s && jogo[2][2] == s){
+        printf("\nParabens! O jogador %d venceu na diag. principal!\n", jogador);
+        return 1;
+    }
+    if(jogo[0][2] == s && jogo[1][1] == s && jogo[2][0] == s){
+        printf("\nParabens! O jogador %d venceu na diag. secundaria!\n", jogador);
+        return 1;
+    }
+    return 0;
+}
+
 int main(){
                                     /*vamos criar um jogo da velha juntos*/
 
@@ -38,21 +82,7 @@ int main(){
         }
 
         do{ 
-            printf("\n\n\t 0   1   2\n\n");
-            for(l = 0; l < 3; l++){
-                for(c = 0; c < 3; c++){
-                    if(c == 0)
-                        printf("\t");
-                    printf(" %c ", jogo[l][c]);
-                    if(c < 2)
-                        printf("|");
-                    if(c == 2)
-                        printf("  %d", l);
-                }
-                if(l < 2)
-                    printf("\n\t-----------");
-                printf("\n");
-            }
+            desenhar_tabuleiro(jogo);
 
            
             do{
@@ -73,74 +103,11 @@ int main(){
             jogadas++;
 
             
-            if(jogo[0][0] == '0' && jogo[0][1] == '0' && jogo[0][2] == '0' ||
-               jogo[1][0] == '0' && jogo[1][1] == '0' && jogo[1][2] == '0' ||
-               jogo[2][0] == '0' && jogo[2][1] == '0' && jogo[2][2] == '0'){
-                printf("\nParabens! O jogador 1 venceu por linha!\n");
-                ganhou = 1;
-            }
-
-            if(jogo[0][0] == 'X' && jogo[0][1] == 'X' && jogo[0][2] == 'X' ||
-               jogo[1][0] == 'X' && jogo[1][1] == 'X' && jogo[1][2] == 'X' ||
-               jogo[2][0] == 'X' && jogo[2][1] == 'X' && jogo[2][2] == 'X'){
-                printf("\nParabens! O jogador 2 venceu por linha!\n");
-                ganhou = 1;
-            }
-
-            
-            if(jogo[0][0] == '0' && jogo[1][0] == '0' && jogo[2][0] == '0' ||
-               jogo[0][1] == '0' && jogo[1][1] == '0' && jogo[2][1] == '0' ||
-               jogo[0][2] == '0' && jogo[1][2] == '0' && jogo[2][2] == '0'){
-                printf("\nParabens! O jogador 1 venceu por coluna!\n");
-                ganhou = 1;
-            }
-
-            if(jogo[0][0] == 'X' && jogo[1][0] == 'X' && jogo[2][0] == 'X' ||
-               jogo[0][1] == 'X' && jogo[1][1] == 'X' && jogo[2][1] == 'X' ||
-               jogo[0][2] == 'X' && jogo[1][2] == 'X' && jogo[2][2] == 'X'){
-                printf("\nParabens! O jogador 2 venceu por coluna!\n");
-                ganhou = 1;
-            }
-
-          
-            if(jogo[0][0] == '0' && jogo[1][1] == '0' && jogo[2][2] == '0'){
-                printf("\nParabens! O jogador 1 venceu na diag. principal!\n");
-                ganhou = 1;
-            }
-
-            if(jogo[0][0] == 'X' && jogo[1][1] == 'X' && jogo[2][2] == 'X'){
-                printf("\nParabens! O jogador 2 venceu na diag. principal!\n");
-                ganhou = 1;
-            }
-
-            
-            if(jogo[0][2] == '0' && jogo[1][1] == '0' && jogo[2][0] == '0'){
-                printf("\nParabens! O jogador 1 venceu na diag. secundaria!\n");
-                ganhou = 1;
-            }
-
-            if(jogo[0][2] == 'X' && jogo[1][1] == 'X' && jogo[2][0] == 'X'){
-                printf("\nParabens! O jogador 2 venceu na diag. secundaria!\n");
-                ganhou = 1;
-            }
+            ganhou = anunciar_vencedor(jogo, '0', 1) || anunciar_vencedor(jogo, 'X', 2);
         }while(ganhou == 0 && jogadas < 9);
 
        
-        printf("\n\n\t 0   1   2\n\n");
-        for(l = 0; l < 3; l++){
-            for(c = 0; c < 3; c++){
-                if(c == 0)
-                    printf("\t");
-                printf(" %c ", jogo[l][c]);
-                if(c < 2)
-                    printf("|");
-                if(c == 2)
-                    printf("  %d", l);
-            }
-            if(l < 2)
-                printf("\n\t-----------");
-            printf("\n");
-        }
+        desenhar_tabuleiro(jogo);
 
         if(ganhou == 0)
             printf("\nO jogo finalizou sem ganhador!\n");

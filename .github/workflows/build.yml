@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Compilar
-        run: gcc -Wall -o jogo_da_velha jogo_da_velha.c
+        run: gcc -Wall -Wextra -Werror -o jogo_da_velha jogo_da_velha.c
 
       - name: Jogar uma partida automatica
         # Jogador 1 completa a linha 0; depois a opcao 2 encerra o jogo.
