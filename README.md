@@ -9,7 +9,7 @@ Jogo da velha para dois jogadores no terminal, escrito em C puro. Foi um dos meu
 
 - Tabuleiro 3x3 desenhado no terminal, com o número de cada linha e coluna
 - Jogador 1 joga com `0` e jogador 2 com `X`
-- A jogada é validada: não aceita posição fora do tabuleiro nem casa já ocupada
+- A jogada é validada: posição fora do tabuleiro ou casa já ocupada é recusada com uma mensagem explicando o motivo
 - Detecta vitória por linha, por coluna e nas duas diagonais, e empate depois de 9 jogadas
 - No fim da partida, pergunta se você quer jogar de novo
 
@@ -47,7 +47,7 @@ Para jogar, digite a linha e a coluna separadas por espaço. Por exemplo, `1 2` 
 
 ## Integração contínua
 
-A cada push, o GitHub Actions compila o código e joga uma partida automática, conferindo se o jogo detecta a vitória corretamente.
+A cada push, o GitHub Actions compila o código com `-Wall -Wextra -Werror` e joga partidas automáticas: vitória, empate, entrada inválida e jogada em casa ocupada ou fora do tabuleiro.
 
 ---
 
@@ -59,7 +59,7 @@ A cada push, o GitHub Actions compila o código e joga uma partida automática, 
 Two-player tic-tac-toe for the terminal, written in plain C. One of my first projects in college (2023), built to practice arrays, loops and conditionals.
 
 - 3x3 board drawn in the terminal with row and column numbers
-- Rejects moves outside the board or on an occupied cell
+- Rejects moves outside the board or on an occupied cell, telling the player why
 - Detects wins on rows, columns and both diagonals, plus draws
 - Asks to play again at the end
 
@@ -70,6 +70,6 @@ gcc jogo_da_velha.c -o jogo_da_velha
 ./jogo_da_velha
 ```
 
-Enter the row and column separated by a space (e.g. `1 2`). A GitHub Actions workflow builds the game and plays an automated match on every push.
+Enter the row and column separated by a space (e.g. `1 2`). A GitHub Actions workflow builds the game with `-Wall -Wextra -Werror` and plays automated matches (win, draw, invalid input, occupied cell) on every push.
 
 </details>
