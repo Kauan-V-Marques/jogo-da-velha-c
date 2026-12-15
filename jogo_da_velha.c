@@ -20,6 +20,13 @@ void ler_jogada(int *linha, int *coluna){
     }
 }
 
+/* Retorna 1 se a posicao esta dentro do tabuleiro e a casa esta livre. */
+int jogada_valida(char jogo[3][3], int linha, int coluna){
+    if(linha < 0 || linha > 2 || coluna < 0 || coluna > 2)
+        return 0;
+    return jogo[linha][coluna] == ' ';
+}
+
 /* Desenha o tabuleiro com os indices de linha e coluna. */
 void desenhar_tabuleiro(char jogo[3][3]){
     int l, c;
@@ -65,33 +72,34 @@ int anunciar_vencedor(char jogo[3][3], char s, int jogador){
 }
 
 int main(){
-                                    /*vamos criar um jogo da velha juntos*/
-
     int l, c, linha, coluna, jogador, ganhou, jogadas, opcao;
     char jogo[3][3];
 
-    do{ 
+    do{
         jogador = 1;
         ganhou = 0;
         jogadas = 0;
-    
+
         for(l = 0; l < 3; l++){
             for(c = 0; c < 3; c++){
                 jogo[l][c] = ' ';
             }
         }
 
-        do{ 
+        do{
             desenhar_tabuleiro(jogo);
 
-           
-            do{
-                printf("\nJOGADOR 1 = 0\nJOGADOR 2 = X\n");
-                printf("\nJOGADOR %d: Digite a linha e a coluna que deseja jogar: ", jogador);
+            printf("\nJOGADOR 1 = 0\nJOGADOR 2 = X\n");
+            printf("\nJOGADOR %d: Digite a linha e a coluna que deseja jogar: ", jogador);
+            ler_jogada(&linha, &coluna);
+            while(!jogada_valida(jogo, linha, coluna)){
+                if(linha < 0 || linha > 2 || coluna < 0 || coluna > 2)
+                    printf("Posicao fora do tabuleiro. Use valores de 0 a 2: ");
+                else
+                    printf("Essa casa ja esta ocupada. Escolha outra: ");
                 ler_jogada(&linha, &coluna);
-            }while(linha < 0 || linha > 2 || coluna < 0 || coluna > 2 || jogo[linha][coluna] != ' ');
+            }
 
-           
             if(jogador == 1){
                 jogo[linha][coluna] = '0';
                 jogador++;
@@ -102,11 +110,9 @@ int main(){
             }
             jogadas++;
 
-            
             ganhou = anunciar_vencedor(jogo, '0', 1) || anunciar_vencedor(jogo, 'X', 2);
         }while(ganhou == 0 && jogadas < 9);
 
-       
         desenhar_tabuleiro(jogo);
 
         if(ganhou == 0)
