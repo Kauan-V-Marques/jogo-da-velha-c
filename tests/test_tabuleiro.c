@@ -1,20 +1,9 @@
 /* Unit tests for the board logic and input parsing.
    Minimal self-contained runner: no external framework needed. */
-#include <stdio.h>
+#include "verifica.h"
 
 #include "../src/entrada.h"
 #include "../src/tabuleiro.h"
-
-static int falhas = 0;
-static int verificacoes = 0;
-
-#define CHECK(cond) do { \
-    verificacoes++; \
-    if(!(cond)){ \
-        falhas++; \
-        fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); \
-    } \
-} while(0)
 
 /* Builds a board from 9 chars, row by row ('.' = empty). */
 static Tabuleiro montar(const char *s){
@@ -101,6 +90,31 @@ static void test_simbolos_dos_jogadores(void){
     CHECK(SIMBOLO_J1 != SIMBOLO_J2);
 }
 
+static void test_casas_vencedoras(void){
+    int casas[TAM] = {-1, -1, -1};
+    Tabuleiro linha = montar("...XXX...");
+    Tabuleiro coluna = montar("..O..O..O");
+    Tabuleiro diag = montar("X...X...X");
+    Tabuleiro anti = montar("..O.O.O..");
+    Tabuleiro nada = montar("XO.......");
+
+    CHECK(tabuleiro_casas_vencedoras(&linha, 'X', casas) && casas[0] == 3 && casas[1] == 4 && casas[2] == 5);
+    CHECK(tabuleiro_casas_vencedoras(&coluna, 'O', casas) && casas[0] == 2 && casas[1] == 5 && casas[2] == 8);
+    CHECK(tabuleiro_casas_vencedoras(&diag, 'X', casas) && casas[0] == 0 && casas[1] == 4 && casas[2] == 8);
+    CHECK(tabuleiro_casas_vencedoras(&anti, 'O', casas) && casas[0] == 2 && casas[1] == 4 && casas[2] == 6);
+    CHECK(!tabuleiro_casas_vencedoras(&nada, 'X', casas));
+    CHECK(!tabuleiro_casas_vencedoras(&linha, 'O', casas));
+}
+
+static void test_vencedor(void){
+    Tabuleiro o = montar("OOOXX....");
+    Tabuleiro x = montar("XO.XO.X..");
+    Tabuleiro nenhum = montar("OXOOXXXOO");
+    CHECK(tabuleiro_vencedor(&o) == SIMBOLO_J1);
+    CHECK(tabuleiro_vencedor(&x) == SIMBOLO_J2);
+    CHECK(tabuleiro_vencedor(&nenhum) == VAZIO);
+}
+
 static void test_interpretar_jogada(void){
     int l = -9, c = -9;
     CHECK(interpretar_jogada("1 2\n", &l, &c) && l == 1 && c == 2);
@@ -136,13 +150,10 @@ int main(void){
     test_validacao_de_jogada();
     test_jogar_altera_somente_jogada_valida();
     test_simbolos_dos_jogadores();
+    test_casas_vencedoras();
+    test_vencedor();
     test_interpretar_jogada();
     test_interpretar_inteiro();
 
-    if(falhas){
-        fprintf(stderr, "%d of %d checks failed\n", falhas, verificacoes);
-        return 1;
-    }
-    printf("All %d checks passed\n", verificacoes);
-    return 0;
+    return resumo("test_tabuleiro");
 }

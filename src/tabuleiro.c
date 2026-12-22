@@ -42,6 +42,40 @@ TipoVitoria tabuleiro_vitoria(const Tabuleiro *t, char s){
     return VITORIA_NENHUMA;
 }
 
+int tabuleiro_casas_vencedoras(const Tabuleiro *t, char s, int casas[TAM]){
+    int i;
+    switch(tabuleiro_vitoria(t, s)){
+        case VITORIA_LINHA:
+            for(i = 0; i < TAM; i++)
+                if(t->casas[i][0] == s && t->casas[i][1] == s && t->casas[i][2] == s)
+                    break;
+            casas[0] = i * TAM; casas[1] = i * TAM + 1; casas[2] = i * TAM + 2;
+            return 1;
+        case VITORIA_COLUNA:
+            for(i = 0; i < TAM; i++)
+                if(t->casas[0][i] == s && t->casas[1][i] == s && t->casas[2][i] == s)
+                    break;
+            casas[0] = i; casas[1] = TAM + i; casas[2] = 2 * TAM + i;
+            return 1;
+        case VITORIA_DIAG_PRINCIPAL:
+            casas[0] = 0; casas[1] = 4; casas[2] = 8;
+            return 1;
+        case VITORIA_DIAG_SECUNDARIA:
+            casas[0] = 2; casas[1] = 4; casas[2] = 6;
+            return 1;
+        default:
+            return 0;
+    }
+}
+
+char tabuleiro_vencedor(const Tabuleiro *t){
+    if(tabuleiro_vitoria(t, SIMBOLO_J1) != VITORIA_NENHUMA)
+        return SIMBOLO_J1;
+    if(tabuleiro_vitoria(t, SIMBOLO_J2) != VITORIA_NENHUMA)
+        return SIMBOLO_J2;
+    return VAZIO;
+}
+
 int tabuleiro_cheio(const Tabuleiro *t){
     return t->jogadas >= TAM * TAM;
 }

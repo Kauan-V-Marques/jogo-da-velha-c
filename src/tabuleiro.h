@@ -40,6 +40,13 @@ ResultadoJogada tabuleiro_jogar(Tabuleiro *t, int linha, int coluna, char simbol
 /* Returns how `simbolo` completed a line, column or diagonal, if it did. */
 TipoVitoria tabuleiro_vitoria(const Tabuleiro *t, char simbolo);
 
+/* Fills `casas` with the flat indices (linha * TAM + coluna) of the line
+   `simbolo` completed and returns 1; returns 0 when there is no win. */
+int tabuleiro_casas_vencedoras(const Tabuleiro *t, char simbolo, int casas[TAM]);
+
+/* Symbol that has won (SIMBOLO_J1 / SIMBOLO_J2) or VAZIO. */
+char tabuleiro_vencedor(const Tabuleiro *t);
+
 /* 1 when all 9 cells are filled. */
 int tabuleiro_cheio(const Tabuleiro *t);
 

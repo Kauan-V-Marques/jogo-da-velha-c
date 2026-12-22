@@ -18,11 +18,14 @@ jobs:
       - name: Build (strict warnings, -Werror)
         run: make CC=${{ matrix.cc }}
 
-      - name: Unit tests
+      - name: Unit tests (board, AI, scoreboard, replay, options, rendering)
         run: make unit CC=${{ matrix.cc }}
 
       - name: End-to-end matches
         run: make e2e CC=${{ matrix.cc }}
+
+      - name: Fuzz corpus regression
+        run: make fuzz-regress CC=${{ matrix.cc }}
 
   sanitizers:
     runs-on: ubuntu-latest
@@ -31,3 +34,51 @@ jobs:
 
       - name: Tests under AddressSanitizer + UBSan
         run: make sanitize CC=gcc
+
+  fuzz:
+    name: fuzz (libFuzzer)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure the libFuzzer runtime is installed
+        run: |
+          echo 'int LLVMFuzzerTestOneInput(const char *d, long n){(void)d;(void)n;return 0;}' > /tmp/probe.c
+          clang -fsanitize=fuzzer /tmp/probe.c -o /tmp/probe 2>/dev/null || {
+            sudo apt-get update && sudo apt-get install -y "libclang-rt-$(clang -dumpversion | cut -d. -f1)-dev"
+          }
+
+      - name: Fuzz parsers and AI for 60 s each
+        run: make fuzz FUZZ_TIME=60
+
+      - name: Upload crashing inputs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-crashes
+          path: fuzz/crash-*
+          if-no-files-found: ignore
+
+  quality:
+    name: coverage and static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install cppcheck
+        run: sudo apt-get update && sudo apt-get install -y cppcheck
+
+      - name: cppcheck
+        run: make lint
+
+      - name: Line coverage (fails below 90%)
+        run: make coverage | tee coverage.txt
+
+      - name: Coverage summary
+        run: |
+          {
+            echo '### Line coverage'
+            echo '```'
+            grep -E "%|TOTAL" coverage.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
