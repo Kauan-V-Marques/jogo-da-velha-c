@@ -1,6 +1,14 @@
-# Executaveis gerados pela compilacao
+# Build outputs
 jogo_da_velha
 jogo_da_velha.exe
+tests/test_tabuleiro
+tests/test_tabuleiro.exe
 a.out
 a.exe
 *.o
+*.dSYM/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

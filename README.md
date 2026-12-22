@@ -1,24 +1,62 @@
-# Jogo da Velha em C
+# Tic-Tac-Toe in C
 
 ![Build](https://github.com/Kauan-V-Marques/jogo-da-velha-c/actions/workflows/build.yml/badge.svg)
-![C](https://img.shields.io/badge/linguagem-C-A8B9CC?logo=c&logoColor=white)
+![C](https://img.shields.io/badge/language-C99-A8B9CC?logo=c&logoColor=white)
 
-Jogo da velha para dois jogadores no terminal, escrito em C puro. Foi um dos meus primeiros projetos na faculdade (2023), feito para praticar matrizes, laços e condicionais.
+Two-player tic-tac-toe (*jogo da velha*) for the terminal, written in plain C99. It started as one of my first college projects (2023) to practice arrays, loops and conditionals, and was later refactored into testable modules with unit tests, end-to-end tests and CI.
 
-## Como funciona
+> The in-game prompts are in Portuguese (the original audience); code, tests and docs are in English.
 
-- Tabuleiro 3x3 desenhado no terminal, com o número de cada linha e coluna
-- Jogador 1 joga com `0` e jogador 2 com `X`
-- A jogada é validada: posição fora do tabuleiro ou casa já ocupada é recusada com uma mensagem explicando o motivo
-- Detecta vitória por linha, por coluna e nas duas diagonais, e empate depois de 9 jogadas
-- No fim da partida, pergunta se você quer jogar de novo
+## Features
 
-## Exemplo
+- 3x3 board drawn in the terminal with row and column indices
+- Player 1 plays `O`, player 2 plays `X`
+- Line-based input validation: non-numeric input, a missing number or extra tokens (`1 2 3`) are rejected without breaking the game
+- Moves outside the board or on an occupied cell are refused with a message explaining why
+- Detects wins on rows, columns and both diagonals, and draws after 9 moves (a win on the 9th move is still a win)
+- "Play again" loop; end of input (Ctrl+D / EOF) exits cleanly
+
+## Stack
+
+| Area | Tooling |
+| --- | --- |
+| Language | C99, standard library only |
+| Build | GNU Make, `-Wall -Wextra -Werror -pedantic -Wshadow -Wconversion` |
+| Tests | Self-contained unit test runner (no framework) + Bash end-to-end matches |
+| Quality | AddressSanitizer + UndefinedBehaviorSanitizer |
+| CI | GitHub Actions, gcc and clang matrix |
+
+## Architecture
+
+The game logic has no I/O, so it can be tested directly; `main.c` only handles the terminal.
+
+```mermaid
+flowchart LR
+    U[Player / stdin] -->|line of text| M[main.c<br/>game loop and rendering]
+    M -->|"interpretar_jogada()"| E[entrada.c<br/>input parsing]
+    M -->|"tabuleiro_jogar()<br/>tabuleiro_vitoria()"| T[tabuleiro.c<br/>board rules]
+    UT[tests/test_tabuleiro.c] --> E
+    UT --> T
+    E2E[tests/partidas.sh] -->|scripted matches| M
+```
+
+## How to build and play
+
+```bash
+make          # builds ./jogo_da_velha
+make run      # builds and starts a game
+```
+
+Type the row and column separated by a space, e.g. `1 2` marks row 1, column 2.
+
+Without Make: `gcc -std=c99 -o jogo_da_velha src/*.c`. On Windows (MinGW) the output is `jogo_da_velha.exe`.
+
+### Example
 
 ```text
      0   1   2
 
-     0 | 0 | 0   0
+     O | O | O   0
     -----------
      X | X |     1
     -----------
@@ -27,49 +65,37 @@ Jogo da velha para dois jogadores no terminal, escrito em C puro. Foi um dos meu
 Parabens! O jogador 1 venceu por linha!
 ```
 
-## Como compilar e jogar
+## Tests
 
 ```bash
-gcc jogo_da_velha.c -o jogo_da_velha
-./jogo_da_velha
+make test       # unit tests + end-to-end matches
+make unit       # board rules and input parsing only
+make e2e        # scripted matches against the real binary
+make sanitize   # everything again with ASan + UBSan
 ```
 
-No Windows (MinGW), troque o nome da saída para `jogo_da_velha.exe`.
+- **Unit tests** (`tests/test_tabuleiro.c`): every winning line, both diagonals, draws, empty board, move validation, board mutation only on valid moves, and parsing edge cases (letters, missing/extra numbers, overflow, glued garbage like `1x`).
+- **End-to-end tests** (`tests/partidas.sh`): wins of each kind, draw, win on the last move, invalid input, occupied/out-of-board cells, "play again" and EOF handling.
 
-Para jogar, digite a linha e a coluna separadas por espaço. Por exemplo, `1 2` marca a linha 1, coluna 2.
+## Project structure
 
-## Conceitos praticados
-
-- Matriz `char[3][3]` para representar o tabuleiro
-- Laços `for` e `do-while` (partida, validação da jogada e "jogar de novo")
-- Condicionais compostas para checar as 8 combinações de vitória
-- Validação de entrada do usuário
-
-## Integração contínua
-
-A cada push, o GitHub Actions compila o código com `-Wall -Wextra -Werror` e joga partidas automáticas: vitória, empate, entrada inválida e jogada em casa ocupada ou fora do tabuleiro.
-
----
-
-<details>
-<summary>English</summary>
-
-### Tic-Tac-Toe in C
-
-Two-player tic-tac-toe for the terminal, written in plain C. One of my first projects in college (2023), built to practice arrays, loops and conditionals.
-
-- 3x3 board drawn in the terminal with row and column numbers
-- Rejects moves outside the board or on an occupied cell, telling the player why
-- Detects wins on rows, columns and both diagonals, plus draws
-- Asks to play again at the end
-
-Build and run:
-
-```bash
-gcc jogo_da_velha.c -o jogo_da_velha
-./jogo_da_velha
+```text
+.
+├── src/
+│   ├── main.c          # terminal I/O, rendering and game loop
+│   ├── tabuleiro.c/.h  # board state and rules (pure logic)
+│   └── entrada.c/.h    # parsing of a typed line into numbers
+├── tests/
+│   ├── test_tabuleiro.c  # unit tests
+│   └── partidas.sh       # end-to-end scripted matches
+├── Makefile
+└── .github/workflows/build.yml
 ```
 
-Enter the row and column separated by a space (e.g. `1 2`). A GitHub Actions workflow builds the game with `-Wall -Wextra -Werror` and plays automated matches (win, draw, invalid input, occupied cell) on every push.
+## Concepts practiced
 
-</details>
+- 2D `char` array as game state, wrapped in a struct with a move counter
+- Separating pure logic from I/O to make it testable
+- Robust input handling with `fgets` + `strtol` instead of raw `scanf`
+- Enums for results instead of magic numbers
+- Automated testing and CI for a small C program

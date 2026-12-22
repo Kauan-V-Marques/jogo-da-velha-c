@@ -5,37 +5,29 @@ on:
   pull_request:
 
 jobs:
-  build:
+  test:
+    name: test (${{ matrix.cc }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build (strict warnings, -Werror)
+        run: make CC=${{ matrix.cc }}
+
+      - name: Unit tests
+        run: make unit CC=${{ matrix.cc }}
+
+      - name: End-to-end matches
+        run: make e2e CC=${{ matrix.cc }}
+
+  sanitizers:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Compilar
-        run: gcc -Wall -Wextra -Werror -o jogo_da_velha jogo_da_velha.c
-
-      - name: Jogar uma partida automatica
-        # Jogador 1 completa a linha 0; depois a opcao 2 encerra o jogo.
-        run: |
-          printf '0 0\n1 0\n0 1\n1 1\n0 2\n2\n' | ./jogo_da_velha > saida.txt
-          tail -n 15 saida.txt
-          grep -q "O jogador 1 venceu por linha" saida.txt
-
-      - name: Entrada invalida nao trava o jogo
-        # Letras no lugar de numeros devem ser rejeitadas; EOF encerra o programa.
-        run: |
-          printf 'a b\n0 0\nx\n' | timeout 5 ./jogo_da_velha > saida_invalida.txt
-          grep -q "Entrada invalida" saida_invalida.txt
-          grep -q "Entrada encerrada" saida_invalida.txt
-
-      - name: Casa ocupada e posicao fora do tabuleiro sao avisadas
-        run: |
-          printf '0 0\n0 0\n5 1\n1 1\n2\n' | timeout 5 ./jogo_da_velha > saida_posicao.txt
-          grep -q "Essa casa ja esta ocupada" saida_posicao.txt
-          grep -q "Posicao fora do tabuleiro" saida_posicao.txt
-
-      - name: Empate depois de 9 jogadas
-        # Tabuleiro final: 0 X 0 / 0 X X / X 0 0
-        run: |
-          printf '0 0\n0 1\n0 2\n1 1\n1 0\n1 2\n2 1\n2 0\n2 2\n2\n' | timeout 5 ./jogo_da_velha > saida_empate.txt
-          grep -q "sem ganhador" saida_empate.txt
-          ! grep -q "venceu" saida_empate.txt
+      - name: Tests under AddressSanitizer + UBSan
+        run: make sanitize CC=gcc
