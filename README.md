@@ -2,6 +2,7 @@
 
 ![Build](https://github.com/Kauan-V-Marques/jogo-da-velha-c/actions/workflows/build.yml/badge.svg)
 ![C](https://img.shields.io/badge/language-C99-A8B9CC?logo=c&logoColor=white)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 Tic-tac-toe (*jogo da velha*) for the terminal, written in plain C99. It started as one of my first college projects (2023) to practice arrays, loops and conditionals, and grew into a small but complete program: an **unbeatable minimax opponent** (with a proof-by-exhaustion test), game modes, a scoreboard, save/replay of matches, a colored TUI, **libFuzzer** targets and CI with sanitizers, coverage and static analysis.
 
@@ -187,3 +188,7 @@ Current line coverage is about 96% (`make coverage`).
 - Designing and validating a small file format, and fuzzing untrusted input
 - Property-based testing (fuzz targets that assert invariants, not just "no crash")
 - Automated testing, coverage gates, static analysis and CI for a small C program
+
+## License
+
+[MIT](LICENSE)
